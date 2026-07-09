@@ -22,7 +22,14 @@ public class LectureReflectionService {
 
     @Transactional
     public LectureReflectionResponse createReflection(Long userId, Long lectureId, String content) {
-        courseAccessAuthorizer.authorizeByLectureId(lectureId, userId, CourseAction.WRITE_CONTENT);
+        try {
+            courseAccessAuthorizer.authorizeByLectureId(lectureId, userId, CourseAction.WRITE_CONTENT);
+        } catch (CustomException e) {
+            if (e.getErrorCode() == ErrorCode.COURSE_ACCESS_DENIED) {
+                throw new CustomException(ErrorCode.REFLECTION_WRITE_ACCESS_DENIED);
+            }
+            throw e;
+        }
 
         lectureRepository.findById(lectureId)
                 .filter(l -> l.getDeletedAt() == null)

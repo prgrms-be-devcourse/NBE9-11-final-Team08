@@ -76,6 +76,7 @@ public enum ErrorCode {
     INVALID_PARENT_COMMENT(HttpStatus.BAD_REQUEST,   "LECTURE_006", "부모 댓글이 올바르지 않습니다."),
     REFLECTION_ALREADY_EXISTS(HttpStatus.CONFLICT,    "LECTURE_007", "이미 작성된 회고가 있습니다."),
     REFLECTION_ACCESS_DENIED(HttpStatus.FORBIDDEN,    "LECTURE_008", "회고를 수정할 권한이 없습니다."),
+    REFLECTION_WRITE_ACCESS_DENIED(HttpStatus.FORBIDDEN,    "LECTURE_009", "해당 강의에 회고를 작성할 권한이 없습니다."),
 
     // ── Order ────────────────────────────────────────────────────────────
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND,       "ORDER_001", "주문을 찾을 수 없습니다."),

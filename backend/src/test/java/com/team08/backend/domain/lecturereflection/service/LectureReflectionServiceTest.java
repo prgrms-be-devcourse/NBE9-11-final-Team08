@@ -23,7 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +68,28 @@ class LectureReflectionServiceTest {
         assertThat(response.userId()).isEqualTo(userId);
         assertThat(response.lectureId()).isEqualTo(lectureId);
         verify(courseAccessAuthorizer).authorizeByLectureId(lectureId, userId, CourseAction.WRITE_CONTENT);
+    }
+
+    @Test
+    @DisplayName("회고 작성 실패 - 강의 접근 권한 없음")
+    void createReflection_courseAccessDenied() {
+        Long userId = 1L;
+        Long lectureId = 10L;
+
+        willThrow(new CustomException(ErrorCode.COURSE_ACCESS_DENIED))
+                .given(courseAccessAuthorizer)
+                .authorizeByLectureId(lectureId, userId, CourseAction.WRITE_CONTENT);
+
+        assertThatThrownBy(() ->
+                reflectionService.createReflection(userId, lectureId, "content"))
+                .isInstanceOf(CustomException.class)
+                .extracting(e -> ((CustomException) e).getErrorCode())
+                .isEqualTo(ErrorCode.REFLECTION_WRITE_ACCESS_DENIED);
+
+        // 인가 실패 시 조회/저장 로직으로 진행되지 않아야 한다
+        verify(lectureRepository, never()).findById(any());
+        verify(reflectionRepository, never()).existsByUserIdAndLectureId(any(), any());
+        verify(reflectionRepository, never()).save(any());
     }
 
     @Test
@@ -177,17 +201,18 @@ class LectureReflectionServiceTest {
         assertThat(response.lectureId()).isEqualTo(lectureId);
     }
 
-    // TODO:여기 프론트연동하다 에러발견 
-//    @Test
-//    @DisplayName("회고 조회 실패 - 회고 없음")
-//    void getReflection_notFound() {
-//        given(reflectionRepository.findByUserIdAndLectureId(any(), any()))
-//                .willReturn(Optional.empty());
-//
-//        assertThatThrownBy(() ->
-//                reflectionService.getReflection(1L, 10L))
-//                .isInstanceOf(CustomException.class)
-//                .extracting(e -> ((CustomException) e).getErrorCode())
-//                .isEqualTo(ErrorCode.RETROSPECTION_NOT_FOUND);
-//    }
+    @Test
+    @DisplayName("회고 조회 - 회고 없으면 빈 응답 반환")
+    void getReflection_notFound() {
+        given(reflectionRepository.findByUserIdAndLectureId(any(), any()))
+                .willReturn(Optional.empty());
+
+        LectureReflectionResponse response =
+                reflectionService.getReflection(1L, 10L);
+
+        assertThat(response.id()).isNull();
+        assertThat(response.userId()).isNull();
+        assertThat(response.lectureId()).isNull();
+        assertThat(response.content()).isNull();
+    }
 }

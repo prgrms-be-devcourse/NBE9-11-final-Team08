@@ -40,16 +40,16 @@ public class LearningEventController {
     }
 
     // ── 사용자별 활동 조회 ─────────────────────────────────────────────────
-    @Operation(summary = "사용자별 학습 활동 조회",
-               description = "본인 또는 관리자가 특정 사용자의 학습 이벤트 이력을 조회합니다.")
-    @GetMapping("/users/{userId}/activities")
-    public Page<LearningEventResponse> getUserActivities(
-            @PathVariable Long userId,
-            @PageableDefault(size = 20) Pageable pageable,
-            @AuthenticationPrincipal LoginUserPrincipal principal
-    ) {
-        return learningEventService.getUserActivities(
-                principal.user().id(), userId, principal.user().role(), pageable
-        );
-    }
+//    @Operation(summary = "사용자별 학습 활동 조회",
+//               description = "본인 또는 관리자가 특정 사용자의 학습 이벤트 이력을 조회합니다.")
+//    @GetMapping("/users/{userId}/activities")
+//    public Page<LearningEventResponse> getUserActivities(
+//            @PathVariable Long userId,
+//            @PageableDefault(size = 20) Pageable pageable,
+//            @AuthenticationPrincipal LoginUserPrincipal principal
+//    ) {
+//        return learningEventService.getUserActivities(
+//                principal.user().id(), userId, principal.user().role(), pageable
+//        );
+//    }
 }
